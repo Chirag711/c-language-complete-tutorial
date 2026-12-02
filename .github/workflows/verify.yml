@@ -1,0 +1,24 @@
+name: Verify C examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run all programs
+        run: python3 tools/check.py --cc ${{ matrix.compiler }} --threads
+      - name: Run with address and undefined-behavior sanitizers
+        if: matrix.compiler == 'clang'
+        run: python3 tools/check.py --cc clang --sanitize --threads
